@@ -1,13 +1,13 @@
 # AI-Powered AWS Cloud Cost Optimization and Resource Recommendation System
 
-A local Flask-backed AWS cost optimization dashboard with an admin panel and local sample data for four AWS accounts.
+A local Flask-backed AWS cost optimization dashboard with an admin panel and data for four AWS accounts.
 
 ## What is included
 
 - Dashboard for account-level, service-level, and S3 cost analysis
 - Admin panel to configure a hub account and four linked accounts
 - Local persistence through SQLite and browser state
-- No real AWS account, credential, deployment, or AWS API usage
+- real AWS account, credential, deployment, or AWS API usage
 
 ## Stack
 
