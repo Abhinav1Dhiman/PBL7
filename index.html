@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI-Powered AWS Cloud Cost Optimization and Resource Recommendation System</title>
+    <meta
+      name="description"
+      content="An AWS cost analyzer dashboard with multi-account analytics, hub account settings, and admin management."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=4" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">AI</div>
+          <div>
+            <p>AI-Powered AWS Cloud Cost Optimization</p>
+            <span>Resource Recommendation System</span>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Main navigation">
+          <p class="nav-label">Workspace</p>
+          <button class="nav-item active" data-view="dashboard"><span class="nav-icon" aria-hidden="true">▦</span>Dashboard</button>
+          <button class="nav-item" data-view="explorer"><span class="nav-icon" aria-hidden="true">↗</span>Cost Explorer</button>
+          <button class="nav-item" data-view="optimization"><span class="nav-icon" aria-hidden="true">◎</span>Optimization Center</button>
+          <button class="nav-item" data-view="budget"><span class="nav-icon" aria-hidden="true">◔</span>Budget Planner</button>
+          <button class="nav-item" data-view="assistant"><span class="nav-icon" aria-hidden="true">✦</span>AI Assistant<span class="nav-badge">New</span></button>
+          <p class="nav-label">Settings</p>
+          <button class="nav-item" data-view="admin"><span class="nav-icon" aria-hidden="true">⚙</span>Admin</button>
+        </nav>
+
+        <section class="sidebar-panel">
+          <p class="eyebrow">Connection mode</p>
+          <h3>Local hub</h3>
+          <p>
+            No real AWS credentials are used. Hub account and member accounts are stored locally in your browser.
+          </p>
+        </section>
+
+        <section class="sidebar-panel accent">
+          <p class="eyebrow">Coverage</p>
+          <h3>4 linked accounts</h3>
+          <p>Explore cross-account costs, S3 spend, and service-level trends in one place.</p>
+        </section>
+      </aside>
+
+      <main class="main-content">
+        <header class="hero" id="overviewHero">
+          <div>
+            <p class="eyebrow">Cloud cost intelligence</p>
+            <h1>AI-powered AWS cloud cost optimization and resource recommendations</h1>
+            <p class="hero-copy">
+              Explore AWS cost analytics, utilization trends, anomaly hints, and optimization ideas across four linked accounts.
+            </p>
+          </div>
+          <div class="hero-badge">
+            <span><i class="live-dot" aria-hidden="true"></i>Data synced</span>
+            <strong id="lastUpdated">Today, 09:45 IST</strong>
+          </div>
+        </header>
+
+        <section class="toolbar" id="overviewToolbar">
+          <div class="segmented-control" id="rangeSelector">
+            <button class="segmented active" data-range="month">This month</button>
+            <button class="segmented" data-range="quarter">Quarter</button>
+            <button class="segmented" data-range="year">Year</button>
+          </div>
+          <div class="toolbar-actions">
+            <button class="ghost-button" id="refreshData">Refresh data</button>
+            <button class="primary-button" id="saveQuickConfig">Save admin settings</button>
+          </div>
+        </section>
+
+        <section class="stats-grid" id="statsGrid"></section>
+
+        <section class="content-grid dashboard-view" id="dashboardView">
+          <article class="panel chart-panel span-8">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Spend trend</p>
+                <h2>Rolling cost curve</h2>
+              </div>
+              <div class="panel-metrics">
+                <span class="metric-pill" id="forecastPill">Forecast: -</span>
+                <span class="metric-pill muted">Anomaly score: 72</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <svg id="trendChart" viewBox="0 0 760 280" preserveAspectRatio="none" aria-label="Monthly spend chart"></svg>
+            </div>
+          </article>
+
+          <article class="panel services-panel span-4">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Service mix</p>
+                <h2>Top spend drivers</h2>
+              </div>
+            </div>
+            <div class="donut-card">
+              <div class="donut" id="serviceDonut"><div class="donut-center"><strong id="donutTotal">—</strong><span>Total spend</span></div></div>
+              <div class="donut-legend" id="serviceLegend"></div>
+            </div>
+          </article>
+
+          <article class="panel span-6">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Accounts</p>
+                <h2>Cost by linked account</h2>
+              </div>
+            </div>
+            <div class="account-list" id="accountCards"></div>
+          </article>
+
+          <article class="panel span-6">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">S3</p>
+                <h2>Storage cost snapshot</h2>
+              </div>
+            </div>
+            <div class="s3-panel">
+              <div class="s3-kpis" id="s3Kpis"></div>
+              <div class="bar-list" id="s3BarList"></div>
+            </div>
+          </article>
+
+          <article class="panel span-7">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Service-wise costs</p>
+                <h2>Detailed monthly breakdown</h2>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Service</th>
+                    <th>Spend</th>
+                    <th>Share</th>
+                    <th>Delta</th>
+                  </tr>
+                </thead>
+                <tbody id="serviceTable"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel span-5">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Insights</p>
+                <h2>Savings opportunities</h2>
+              </div>
+            </div>
+            <div class="insight-list" id="insightList"></div>
+          </article>
+        </section>
+
+        <section class="content-grid hidden" id="explorerView">
+          <article class="panel span-12 feature-intro">
+            <div><p class="eyebrow">Spend analytics</p><h2>Explore your cloud costs</h2><p class="panel-note">Compare spending across accounts and services for the selected period.</p></div>
+            <span class="feature-icon">↗</span>
+          </article>
+          <article class="panel span-6">
+            <div class="panel-header"><div><p class="eyebrow">Account comparison</p><h2>Where spend is concentrated</h2></div></div>
+            <div id="explorerAccounts" class="analysis-list"></div>
+          </article>
+          <article class="panel span-6">
+            <div class="panel-header"><div><p class="eyebrow">Service breakdown</p><h2>Service cost distribution</h2></div></div>
+            <div id="explorerServices" class="analysis-list"></div>
+          </article>
+        </section>
+
+        <section class="content-grid hidden" id="optimizationView">
+          <article class="panel span-12 feature-intro">
+            <div><p class="eyebrow">Optimization center</p><h2>Turn insights into action</h2><p class="panel-note">Review opportunities and prioritize your next cost optimization steps.</p></div>
+            <span class="feature-icon">◎</span>
+          </article>
+          <article class="panel span-8">
+            <div class="panel-header"><div><p class="eyebrow">Recommended actions</p><h2>Opportunities to review</h2></div></div>
+            <div id="optimizationRecommendations" class="analysis-list"></div>
+          </article>
+          <article class="panel span-4 optimization-summary">
+            <p class="eyebrow">Estimated savings</p><strong id="optimizationSavings">—</strong>
+            <p>Review recommendations with your team before making changes.</p>
+            <div class="summary-divider"></div><p class="eyebrow">Next steps</p>
+            <p>Validate workload requirements, assess impact, and monitor costs after changes.</p>
+          </article>
+        </section>
+
+        <section class="content-grid hidden" id="budgetView">
+          <article class="panel span-12 feature-intro budget-intro">
+            <div><p class="eyebrow">Plan with confidence</p><h2>Your cloud budget, in focus.</h2><p class="panel-note">Track spending against your goal and explore the impact of potential savings.</p></div>
+            <span class="feature-icon" aria-hidden="true">◉</span>
+          </article>
+          <article class="panel span-8 budget-overview">
+            <div class="panel-header"><div><p class="eyebrow">Budget overview</p><h2>Spending at a glance</h2></div><span class="budget-status" id="budgetStatus">Loading</span></div>
+            <div class="budget-layout">
+              <div class="budget-ring" id="budgetRing" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div><strong id="budgetPercent">—</strong><span>of budget used</span></div></div>
+              <div class="budget-metrics">
+                <div><span>Actual spend · <span id="budgetPeriod">This month</span></span><strong id="budgetSpend">—</strong></div>
+                <div><span>Budget for selected period</span><strong id="budgetTotal">—</strong></div>
+                <div><span id="budgetBalanceLabel">Remaining</span><strong id="budgetBalance">—</strong></div>
+              </div>
+            </div>
+          </article>
+          <article class="panel span-4 budget-settings">
+            <p class="eyebrow">Your target</p><h2>Set a monthly budget</h2>
+            <p class="panel-note">Quarterly and yearly budgets are calculated from this monthly amount.</p>
+            <form id="budgetForm">
+              <label for="budgetInput">Monthly budget (USD)</label>
+              <input id="budgetInput" type="number" min="1" max="1000000000" step="0.01" required />
+              <button class="primary-button" type="submit">Save budget</button>
+              <p class="budget-feedback" id="budgetFeedback" role="status" aria-live="polite"></p>
+            </form>
+          </article>
+          <article class="panel span-12 scenario-panel">
+            <div class="scenario-heading"><div><p class="eyebrow">What-if simulator</p><h2>Imagine the possibilities</h2><p class="panel-note">See how a reduction in spending could change your budget position.</p></div><span class="scenario-icon" aria-hidden="true">✦</span></div>
+            <div class="scenario-layout">
+              <div><label for="savingsSlider">Potential spending reduction <strong id="savingsPercent">10%</strong></label><input id="savingsSlider" type="range" min="0" max="30" step="1" value="10" /><div class="slider-labels"><span>0%</span><span>30%</span></div></div>
+              <div class="scenario-results"><div><span>Potential savings</span><strong id="scenarioSavings">—</strong></div><div><span>Adjusted spending</span><strong id="scenarioSpend">—</strong></div><div><span>Budget used after savings</span><strong id="scenarioPercent">—</strong></div></div>
+            </div>
+            <p class="scenario-note">Illustrative calculation based on spending in the selected period; not a forecast or guaranteed savings.</p>
+          </article>
+        </section>
+
+        <section class="content-grid hidden" id="assistantView">
+          <article class="panel assistant-panel span-12">
+            <div class="assistant-heading">
+              <div class="assistant-avatar">✦</div>
+              <div><p class="eyebrow">Your cloud cost companion</p><h2>AI Assistant</h2><p>Get a clearer picture of your cloud costs, one question at a time.</p></div>
+              <span class="assistant-badge">✦ &nbsp;Cost intelligence</span>
+            </div>
+            <div class="assistant-prompts">
+              <p class="eyebrow">Suggested questions</p>
+              <div class="prompt-grid" id="assistantSuggestions">
+                <button type="button" class="prompt-card" data-question="spend"><span>↗</span> What drives our cloud spending?</button>
+                <button type="button" class="prompt-card" data-question="ec2"><span>◈</span> How can I reduce EC2 costs?</button>
+                <button type="button" class="prompt-card" data-question="s3"><span>▤</span> How can I optimize S3 storage?</button>
+                <button type="button" class="prompt-card" data-question="anomalies"><span>◉</span> How do I investigate anomalies?</button>
+                <button type="button" class="prompt-card" data-question="forecast"><span>✧</span> How should I use the cost forecast?</button>
+              </div>
+            </div>
+            <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-label="Assistant conversation">
+              <div class="chat-message assistant-message"><span class="chat-avatar">✦</span><div><strong>AI Assistant</strong><p>Hello! I can help you explore cloud spending, identify optimization opportunities, and understand cost trends. Select a question above or type one below.</p></div></div>
+            </div>
+            <form class="chat-form" id="chatForm">
+              <label class="sr-only" for="chatInput">Ask a question</label>
+              <input id="chatInput" type="text" placeholder="Ask about your cloud costs..." autocomplete="off" />
+              <button type="submit" class="primary-button">Send <span aria-hidden="true">↑</span></button>
+            </form>
+            <p class="assistant-disclaimer">Recommendations are for review; verify workload requirements before making changes.</p>
+          </article>
+        </section>
+
+        <section class="content-grid admin-view hidden" id="adminView">
+          <article class="panel span-12">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Administration</p>
+                <h2>Hub account and linked account setup</h2>
+              </div>
+              <button class="primary-button" id="saveAdminTop">Save changes</button>
+            </div>
+            <p class="panel-note">
+              Configure the hub account number, role ARN, and the four member accounts that the hub will aggregate.
+            </p>
+          </article>
+
+          <article class="panel span-12 form-panel">
+            <div class="form-grid">
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <p class="eyebrow">Hub configuration</p>
+                    <h3>Central billing account</h3>
+                  </div>
+                  <span class="chip">Local only</span>
+                </div>
+                <label>
+                  Hub account number
+                  <input id="hubAccountNumber" type="text" placeholder="123456789012" maxlength="12" />
+                </label>
+                <label>
+                  Hub role ARN
+                  <input id="hubRoleArn" type="text" placeholder="arn:aws:iam::123456789012:role/CostHubReadOnly" />
+                </label>
+                <label>
+                  Data refresh region
+                  <input id="hubRegion" type="text" placeholder="ap-south-1" />
+                </label>
+              </div>
+
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <p class="eyebrow">Sync settings</p>
+                    <h3>Fetch policy</h3>
+                  </div>
+                  <span class="chip calm">Safe defaults</span>
+                </div>
+                <label>
+                  Billing currency
+                  <input id="billingCurrency" type="text" placeholder="USD" />
+                </label>
+                <label>
+                  Time zone
+                  <input id="timezone" type="text" placeholder="Asia/Kolkata" />
+                </label>
+                <label>
+                  Forecast window
+                  <input id="forecastWindow" type="text" placeholder="30 days" />
+                </label>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel span-12">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Member accounts</p>
+                <h2>Linked AWS accounts</h2>
+              </div>
+              <button class="ghost-button" id="resetAccounts">Reset accounts</button>
+            </div>
+            <div class="admin-accounts" id="adminAccounts"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <template id="statCardTemplate">
+      <article class="stat-card">
+        <div class="stat-top">
+          <div>
+            <p class="eyebrow"></p>
+            <h3></h3>
+          </div>
+          <span class="stat-icon"></span>
+        </div>
+        <strong class="stat-value"></strong>
+        <p class="stat-copy"></p>
+      </article>
+    </template>
+
+    <template id="accountCardTemplate">
+      <article class="account-card">
+        <div class="account-card-header">
+          <div>
+            <strong></strong>
+            <p></p>
+          </div>
+          <span class="status-pill"></span>
+        </div>
+        <div class="account-metrics"></div>
+      </article>
+    </template>
+
+    <template id="adminAccountTemplate">
+      <article class="form-card account-form-card">
+        <div class="form-card-header">
+          <div>
+            <p class="eyebrow"></p>
+            <h3></h3>
+          </div>
+          <span class="chip"></span>
+        </div>
+        <label>
+          Account number
+          <input data-field="accountNumber" type="text" maxlength="12" />
+        </label>
+        <label>
+          Role ARN
+          <input data-field="roleArn" type="text" />
+        </label>
+        <label>
+          Environment label
+          <input data-field="environment" type="text" />
+        </label>
+      </article>
+    </template>
+
+    <script src="app.js?v=4"></script>
+  </body>
+</html>
